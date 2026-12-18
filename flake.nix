@@ -59,6 +59,7 @@
         skills-settings = ./modules/skills/settings.nix;
         opencode = ./modules/opencode.nix;
         darwin-apps = ./modules/darwin-apps.nix;
+        terminals = ./modules/terminals.nix;
       };
     in
     {

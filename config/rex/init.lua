@@ -1,0 +1,7 @@
+-- Rex server configuration (dotfiles-core modules/terminals.nix links it).
+--
+-- Rex's defaults stay as they are: no tmux, Ghostty or iTerm2 binding had a
+-- Rex counterpart, and cmd+k keeps the session picker.
+--
+-- Font and colours are not set here. They belong to the Rex app, not the
+-- server, and modules/terminals.nix writes them into its preferences.
