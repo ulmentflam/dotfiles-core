@@ -66,6 +66,9 @@ in
         "thaw"
         "macshot-offline"
         "raycast"
+        # Rex: terminal multiplexer with persistent sessions. The stable cask;
+        # rex-app@snapshot conflicts with it.
+        "rex-app"
         "slack"
         "visual-studio-code"
         "zoom"
