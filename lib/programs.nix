@@ -492,6 +492,14 @@ in
         # failure ("no certificate matches issuer and serial number") on
         # install/bump. Checksum + SLSA provenance verification still run.
         github.github_attestations = false;
+        # aqua tools (uv, pnpm, terraform) fail every install with "Workflow
+        # verification failed ... found certificate identity
+        # dotcom.releases.github.com; TUF error ... bad protocol version".
+        # mise's native-tls macOS build cannot reach Sigstore's TLS 1.3-only
+        # TUF repo, so release attestations never verify (jdx/mise#16409).
+        # Fixed in mise 2026.12.2; drop this once nixpkgs' mise reaches it.
+        # Checksum, cosign and SLSA verification still run.
+        aqua.github_attestations = false;
         # Use jdx's precompiled ruby tarballs instead of compiling via
         # ruby-build. Source builds break on this machine: Apple ld-1267
         # (Xcode 26 / macOS 26) fails linking the extension bundles against
