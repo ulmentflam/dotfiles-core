@@ -43,6 +43,7 @@ builtins.filter (p: !(builtins.elem (name p) exclude)) (
 
     # Build essentials
     gnumake
+    shellcheck # shell script linter
     cmake
     ninja
     libtool
