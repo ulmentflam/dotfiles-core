@@ -20,8 +20,7 @@
 # App preferences: Maccy (clipboard history, the open-source stand-in for
 # Paste) gets Paste's interaction: Command-Shift-V opens the history and
 # choosing an item pastes it. Thaw (menu bar manager, the maintained Ice fork,
-# the stand-in for Bartender) needs no defaults; grant it Accessibility and
-# Screen Recording on first launch. MacShot Offline (screenshots, annotation,
+# the stand-in for Bartender) needs no defaults. MacShot Offline (screenshots, annotation,
 # scrolling capture, OCR and recording without upload integrations, the
 # stand-in for CleanShot X) takes Command-Shift-4 for area capture and
 # Command-Shift-3 for the full screen, and names files the way CleanShot does.
@@ -29,6 +28,11 @@
 # bundle id into its container. Keys are written one by one with
 # `defaults write`: targets.darwin.defaults uses `defaults import`, which
 # replaces the whole domain and would reset every other setting on each switch.
+#
+# Privacy grants: each cask listed in lib/privacy-grants.nix (Rex, Raycast,
+# Thaw, Maccy, MacShot Offline) adds its entry to dotfiles.darwin.privacyGrants,
+# so `privacy-grants --open` shows what macOS still has to be told and opens
+# the pane for it.
 #
 # Touch ID for sudo lives in /etc/pam.d/sudo_local, which Home Manager cannot
 # write. `nix run .#touchid-sudo` (lib.mkHomeApps) writes it once; it survives
@@ -81,8 +85,20 @@ let
   disableHotkey = id: parameters: ''
     run /usr/bin/defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys \
       -dict-add ${id} ${lib.escapeShellArg (hotkeyEntry parameters)}'';
+
+  # Cask -> lib/privacy-grants.nix entry.
+  grantsByCask = {
+    rex-app = "Rex";
+    raycast = "Raycast";
+    thaw = "Thaw";
+    maccy = "Maccy";
+    macshot-offline = "MacShot Offline";
+  };
+  knownGrants = import ../lib/privacy-grants.nix;
 in
 {
+  imports = [ ./privacy-grants.nix ];
+
   options.dotfiles.darwin = {
     maccy.enable = lib.mkOption {
       type = lib.types.bool;
@@ -210,6 +226,9 @@ in
         '';
       })
       (lib.mkIf bf.enable {
+        dotfiles.darwin.privacyGrants = lib.mapAttrs' (
+          _cask: app: lib.nameValuePair app knownGrants.${app}
+        ) (lib.filterAttrs (cask: _: builtins.elem cask bf.casks) grantsByCask);
         home.file.${bf.path}.text = brewfileText;
         home.sessionVariables.HOMEBREW_BUNDLE_FILE = "${config.home.homeDirectory}/${bf.path}";
         dotfiles.homebrew.enable = lib.mkDefault true;

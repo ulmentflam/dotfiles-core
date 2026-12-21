@@ -22,6 +22,7 @@ Guide for AI coding assistants working in this repository. `AGENTS.md` and `GEMI
 | Standalone `nbu` / `nbs` | `modules/zsh/rebuild.nix` |
 | CLI packages | `lib/packages.nix` |
 | macOS GUI apps (Brewfile, Nix apps) | `modules/darwin-apps.nix` |
+| macOS privacy grants (`privacy-grants`) | `modules/privacy-grants.nix`, known apps in `lib/privacy-grants.nix` |
 | AI tools | `modules/{claude-code,codex,antigravity-cli,opencode}.nix`, skills and agents in `modules/ai-files.nix` |
 | Generated instruction file | `modules/ai-local-docs.nix` |
 | Skill gate and reviews | `lib/skills.nix`, `modules/skills/`, `apps/skills-review` |

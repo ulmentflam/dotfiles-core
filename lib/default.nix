@@ -20,6 +20,9 @@ rec {
   # MacShot Offline's shortcuts, CleanShot X's names and folder, as shell
   # lines: macshot.preferences { homeDirectory = ...; }.
   macshot = import ./macshot.nix { inherit (nixpkgs) lib; };
+  # The macOS privacy grants of the apps this flake configures, by name, for
+  # dotfiles.darwin.privacyGrants: { inherit (privacyGrants) Rex Thaw; }.
+  privacyGrants = import ./privacy-grants.nix;
 
   # Path values, not strings: Home Manager then copies only these directories
   # into the store, content-addressed, rather than referencing the whole

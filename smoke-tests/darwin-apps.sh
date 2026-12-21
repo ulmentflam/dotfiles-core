@@ -27,6 +27,11 @@ out=$(eval_raw '
   + "macshot-without-cask=${if (f.homeConfigurations.aarch64-darwin.config.home.activation ? macshotPreferences) then "on" else "off"}\n"
   + "maccy-without-cask=${if (f.homeConfigurations.aarch64-darwin.config.home.activation ? maccyPreferences) then "on" else "off"}\n"
   + "linux-brewfile=${if l.home.file ? ".config/homebrew/Brewfile" then "yes" else "no"}\n"
+  + "grants=${builtins.concatStringsSep "," (builtins.attrNames d.dotfiles.darwin.privacyGrants)}\n"
+  + "grants-command=${if builtins.any (p: (p.name or "") == "privacy-grants") d.home.packages then "yes" else "no"}\n"
+  + "grants-activation=${if d.home.activation ? privacyGrants then "yes" else "no"}\n"
+  + "grants-without-casks=${if (f.homeConfigurations.aarch64-darwin.config.home.activation ? privacyGrants) then "on" else "off"}\n"
+  + "linux-grants=${if builtins.any (p: (p.name or "") == "privacy-grants") l.home.packages then "yes" else "no"}\n"
 ') || fail "darwin-apps configuration did not evaluate"
 echo "$out"
 grep -qx 'tap "acme/tap"' <<<"$out" || fail "tap missing from Brewfile"
@@ -43,6 +48,13 @@ grep -q 'pasteByDefault -bool true' <<<"$out" || fail "Maccy does not paste on s
 grep -q 'defaults import' <<<"$out" && fail "Maccy preferences replace the whole domain"
 grep -qx 'maccy-without-cask=off' <<<"$out" || fail "Maccy preferences written without the maccy cask"
 grep -qx 'touchid-check=on' <<<"$out" || fail "no Touch ID sudo check on macOS"
+# Privacy grants follow the casks: Maccy, MacShot and Thaw are listed, Rex and
+# Raycast are not; Linux and a Mac with none of them get no command.
+grep -qx 'grants=MacShot Offline,Maccy,Thaw' <<<"$out" || fail "privacy grants do not follow the Brewfile's casks"
+grep -qx 'grants-command=yes' <<<"$out" || fail "no privacy-grants command on macOS"
+grep -qx 'grants-activation=yes' <<<"$out" || fail "activation does not check privacy grants"
+grep -qx 'grants-without-casks=off' <<<"$out" || fail "privacy-grants installed with no app that needs a grant"
+grep -qx 'linux-grants=no' <<<"$out" || fail "Linux gets privacy-grants"
 echo "ok: Brewfile, HOMEBREW_BUNDLE_FILE, copyApps, nbs, Maccy preferences and the Touch ID check wired; Linux untouched"
 # MacShot Offline: Command-Shift-4 area and Command-Shift-3 screen (Carbon key
 # codes 21 and 20, modifiers 768), CleanShot-style names, and macOS's own
