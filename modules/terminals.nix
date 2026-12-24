@@ -13,7 +13,9 @@
 # the Workspace.customThemes data value. The theme file here is Rex's export of
 # config/terminal-themes/everforest-dark-medium (Settings > Themes > Import
 # Theme), id included, and activation upserts it by that id, so themes added
-# in the app survive. A running Rex picks the change up on its next launch.
+# in the app survive. The toolbar layout (rexToolbarLayout, left by default)
+# is written the same way. A running Rex picks the change up on its next
+# launch.
 {
   config,
   lib,
@@ -30,6 +32,17 @@ let
   rexTheme = themes + "/everforest-dark-medium.rex.json";
   rexThemeId = (lib.importJSON rexTheme).id;
   rexDomain = "com.superlogical.rex";
+
+  # Rex keeps the toolbar layout as two keys: the tab style (horizontal tabs
+  # above the panes, vertical tabs in a sidebar) and, for a sidebar, which
+  # side it sits on.
+  rexToolbarLayout =
+    if cfg.rexToolbarLayout == "above" then
+      "run /usr/bin/defaults write ${rexDomain} Workspace.tabStyle -string horizontal"
+    else
+      ''
+        run /usr/bin/defaults write ${rexDomain} Workspace.tabStyle -string vertical
+        run /usr/bin/defaults write ${rexDomain} Workspace.sidebarPosition -string ${cfg.rexToolbarLayout}'';
 
   # Prints the new Workspace.customThemes value as hex for `defaults write
   # -data`, or nothing when the theme is already there unchanged.
@@ -68,6 +81,19 @@ in
         `nerd-fonts.meslo-lg` in lib/packages.nix provides the default.
       '';
     };
+    rexToolbarLayout = lib.mkOption {
+      type = lib.types.enum [
+        "above"
+        "left"
+        "right"
+      ];
+      default = "left";
+      description = ''
+        Rex's Toolbar Layout setting: the
+        toolbar and its tabs above the panes, or as a sidebar down the left
+        or right side.
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable (
@@ -96,6 +122,7 @@ in
           fi
           run /usr/bin/defaults write ${rexDomain} Workspace.darkThemeID -string ${lib.escapeShellArg rexThemeId}
           run /usr/bin/defaults write ${rexDomain} Workspace.terminalFontName -string ${lib.escapeShellArg cfg.font}
+          ${rexToolbarLayout}
         '';
       })
     ]

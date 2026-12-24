@@ -18,6 +18,7 @@ for system in aarch64-darwin x86_64-linux aarch64-linux; do
     + \"unslotted=\${b (builtins.match \".*@[a-zA-Z]+@.*\" c.programs.zsh.initContent != null)}\\n\"
     + \"brew-shellenv=\${b (builtins.match \".*brew shellenv.*\" c.programs.zsh.initContent != null)}\\n\"
     + \"terminals=\${b (c.home.file ? \".config/ghostty/config\" && c.home.file ? \".config/ghostty/themes/Everforest Dark Medium\" && c.home.file ? \".config/rex/init.lua\" && builtins.match \".*font-family = MesloLGS Nerd Font Mono.*\" c.home.file.\".config/ghostty/config\".text != null)}\\n\"
+    + \"rex-layout=\${b (c.home.activation ? rexAppearance && builtins.match \".*Workspace.tabStyle -string vertical.*Workspace.sidebarPosition -string left.*\" c.home.activation.rexAppearance.data != null)}\\n\"
   ") || fail "$system did not evaluate"
   echo "$out"
   grep -q '^drv=/nix/store/.*home-manager-generation.drv' <<<"$out" || fail "$system has no activation package"
@@ -28,7 +29,10 @@ for system in aarch64-darwin x86_64-linux aarch64-linux; do
   grep -q '^brew-shellenv=false$' <<<"$out" || fail "$system runs brew shellenv without dotfiles.homebrew.enable"
   grep -q '^terminals=true$' <<<"$out" || fail "$system does not write the Ghostty config with the shared font, link its Everforest theme or link Rex's init.lua"
   case $system in
-    *darwin) grep -q '^home=/Users/example$' <<<"$out" || fail "darwin home directory is not /Users/<username>" ;;
+    *darwin)
+      grep -q '^home=/Users/example$' <<<"$out" || fail "darwin home directory is not /Users/<username>"
+      grep -q '^rex-layout=true$' <<<"$out" || fail "darwin does not give Rex the left toolbar layout"
+      ;;
     *) grep -q '^home=/home/example$' <<<"$out" || fail "linux home directory is not /home/<username>" ;;
   esac
 done
